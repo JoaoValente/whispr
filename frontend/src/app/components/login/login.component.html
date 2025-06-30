@@ -1,0 +1,140 @@
+<div class="min-h-screen flex items-center justify-center p-4">
+  <div class="glass w-full max-w-md p-8 space-y-6 animate-fade-in">
+    <!-- Logo/Title -->
+    <div class="text-center">
+      <h1 class="text-3xl font-bold text-white mb-2">
+        <i class="bi bi-chat-dots-fill text-blue-300"></i>
+        RealTime Chat
+      </h1>
+      <p class="text-blue-100">Secure & Encrypted Messaging</p>
+    </div>
+
+    <!-- Toggle between Login/Register -->
+    <div class="flex bg-white/10 p-1 rounded-lg">
+      <button 
+        type="button"
+        (click)="isLoginMode = true; updateValidation()"
+        [class]="isLoginMode ? 'bg-white/20 text-white' : 'text-blue-200'"
+        class="flex-1 py-2 px-4 rounded-md transition-all duration-200 font-medium">
+        Login
+      </button>
+      <button 
+        type="button"
+        (click)="isLoginMode = false; updateValidation()"
+        [class]="!isLoginMode ? 'bg-white/20 text-white' : 'text-blue-200'"
+        class="flex-1 py-2 px-4 rounded-md transition-all duration-200 font-medium">
+        Register
+      </button>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="authForm" (ngSubmit)="onSubmit()" class="space-y-4">
+      <!-- Username -->
+      <div>
+        <label class="block text-sm font-medium text-blue-100 mb-2">
+          <i class="bi bi-person-fill mr-2"></i>Username
+        </label>
+        <input
+          type="text"
+          formControlName="username"
+          class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg focus-ring text-white placeholder-blue-200"
+          placeholder="Enter your username"
+        />
+        <div *ngIf="authForm.get('username')?.touched && authForm.get('username')?.errors?.['required']" 
+             class="text-red-300 text-sm mt-1">
+          Username is required
+        </div>
+      </div>
+
+      <!-- Email (Register only) -->
+      <div *ngIf="!isLoginMode">
+        <label class="block text-sm font-medium text-blue-100 mb-2">
+          <i class="bi bi-envelope-fill mr-2"></i>Email
+        </label>
+        <input
+          type="email"
+          formControlName="email"
+          class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg focus-ring text-white placeholder-blue-200"
+          placeholder="Enter your email"
+        />
+        <div *ngIf="authForm.get('email')?.touched && authForm.get('email')?.errors?.['required']" 
+             class="text-red-300 text-sm mt-1">
+          Email is required
+        </div>
+        <div *ngIf="authForm.get('email')?.touched && authForm.get('email')?.errors?.['email']" 
+             class="text-red-300 text-sm mt-1">
+          Please enter a valid email
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div>
+        <label class="block text-sm font-medium text-blue-100 mb-2">
+          <i class="bi bi-lock-fill mr-2"></i>Password
+        </label>
+        <div class="relative">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg focus-ring text-white placeholder-blue-200 pr-12"
+            placeholder="Enter your password"
+          />
+          <button
+            type="button"
+            (click)="showPassword = !showPassword"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-blue-200 hover:text-white transition-colors">
+            <i [class]="showPassword ? 'bi bi-eye-slash-fill' : 'bi bi-eye-fill'"></i>
+          </button>
+        </div>
+        <div *ngIf="authForm.get('password')?.touched && authForm.get('password')?.errors?.['required']" 
+             class="text-red-300 text-sm mt-1">
+          Password is required
+        </div>
+        <div *ngIf="authForm.get('password')?.touched && authForm.get('password')?.errors?.['minlength']" 
+             class="text-red-300 text-sm mt-1">
+          Password must be at least 6 characters
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="bg-red-500/20 border border-red-500/30 text-red-100 px-4 py-3 rounded-lg animate-slide-up">
+        <i class="bi bi-exclamation-triangle-fill mr-2"></i>
+        {{ errorMessage }}
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        [disabled]="authForm.invalid || isLoading"
+        class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 px-4 rounded-lg font-medium btn-animated disabled:opacity-50 disabled:cursor-not-allowed">
+        <span *ngIf="!isLoading">
+          <i class="bi bi-arrow-right-circle-fill mr-2"></i>
+          {{ isLoginMode ? 'Sign In' : 'Create Account' }}
+        </span>
+        <span *ngIf="isLoading" class="flex items-center justify-center">
+          <i class="bi bi-arrow-repeat animate-spin mr-2"></i>
+          {{ isLoginMode ? 'Signing In...' : 'Creating Account...' }}
+        </span>
+      </button>
+    </form>
+
+    <!-- Features -->
+    <div class="pt-6 border-t border-white/20">
+      <p class="text-blue-100 text-sm text-center mb-4">Features:</p>
+      <div class="grid grid-cols-3 gap-2 text-xs text-blue-200">
+        <div class="text-center">
+          <i class="bi bi-shield-fill-check text-green-400 text-lg block mb-1"></i>
+          End-to-End Encryption
+        </div>
+        <div class="text-center">
+          <i class="bi bi-lightning-fill text-yellow-400 text-lg block mb-1"></i>
+          Real-time Messaging
+        </div>
+        <div class="text-center">
+          <i class="bi bi-people-fill text-blue-400 text-lg block mb-1"></i>
+          Multiple Rooms
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

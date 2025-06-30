@@ -1,0 +1,151 @@
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:7.0
+    container_name: realtime-chat-mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: chatapp
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - chat-network
+
+  # RabbitMQ Message Broker
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: realtime-chat-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+    ports:
+      - "5672:5672"   # AMQP port
+      - "15672:15672" # Management UI port
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - chat-network
+
+  # Gateway Service
+  gateway:
+    build:
+      context: ./backend
+      dockerfile: microservices/gateway/docker/Dockerfile
+    container_name: realtime-chat-gateway
+    environment:
+      PORT: 8080
+      RABBITMQ_URL: amqp://admin:admin123@rabbitmq:5672/
+      MONGODB_URL: mongodb://admin:admin123@mongodb:27017/chatapp?authSource=admin
+      JWT_SECRET: your-super-secret-jwt-key
+      ENVIRONMENT: production
+    ports:
+      - "8080:8080"
+    depends_on:
+      - rabbitmq
+      - mongodb
+    networks:
+      - chat-network
+    restart: unless-stopped
+
+  # Auth Service
+  auth-service:
+    build:
+      context: ./backend
+      dockerfile: microservices/auth-service/docker/Dockerfile
+    container_name: realtime-chat-auth
+    environment:
+      PORT: 8079
+      RABBITMQ_URL: amqp://admin:admin123@rabbitmq:5672/
+      MONGODB_URL: mongodb://admin:admin123@mongodb:27017/chatapp?authSource=admin
+      ENVIRONMENT: production
+    ports:
+      - "8079:8079"
+    depends_on:
+      - rabbitmq
+      - mongodb
+    networks:
+      - chat-network
+    restart: unless-stopped
+
+  # Message Service
+  message-service:
+    build:
+      context: ./backend
+      dockerfile: microservices/message-service/docker/Dockerfile
+    container_name: realtime-chat-message
+    environment:
+      PORT: 8081
+      RABBITMQ_URL: amqp://admin:admin123@rabbitmq:5672/
+      MONGODB_URL: mongodb://admin:admin123@mongodb:27017/chatapp?authSource=admin
+      ENVIRONMENT: production
+    ports:
+      - "8081:8081"
+    depends_on:
+      - rabbitmq
+      - mongodb
+    networks:
+      - chat-network
+    restart: unless-stopped
+
+  # Room Service
+  room-service:
+    build:
+      context: ./backend
+      dockerfile: microservices/room-service/docker/Dockerfile
+    container_name: realtime-chat-room
+    environment:
+      PORT: 8082
+      RABBITMQ_URL: amqp://admin:admin123@rabbitmq:5672/
+      MONGODB_URL: mongodb://admin:admin123@mongodb:27017/chatapp?authSource=admin
+      ENVIRONMENT: production
+    ports:
+      - "8082:8082"
+    depends_on:
+      - rabbitmq
+      - mongodb
+    networks:
+      - chat-network
+    restart: unless-stopped
+
+  # RabbitMQ Management Service
+  rabbitmq-service:
+    build:
+      context: ./backend
+      dockerfile: microservices/rabbitmq-service/docker/Dockerfile
+    container_name: realtime-chat-rabbitmq-mgmt
+    environment:
+      RABBITMQ_URL: amqp://admin:admin123@rabbitmq:5672/
+      RABBITMQ_PORT: 8083
+      ENVIRONMENT: production
+    ports:
+      - "8083:8083"
+    depends_on:
+      - rabbitmq
+    networks:
+      - chat-network
+    restart: unless-stopped
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: realtime-chat-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - gateway
+    networks:
+      - chat-network
+    restart: unless-stopped
+
+volumes:
+  rabbitmq_data:
+  mongodb_data:
+
+networks:
+  chat-network:
+    driver: bridge
